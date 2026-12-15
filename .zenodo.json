@@ -1,0 +1,15 @@
+{
+  "title": "QTEG-distribution: Code for \"Quadratic functional variable transformation of the exponential-gamma distribution for flexible lifetime modelling\"",
+  "description": "Python code reproducing the simulation study and real-data applications in Ayeni, Odukoya and Zhao (2026), Statistical Papers, https://doi.org/10.1007/s00362-026-01908-w.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Ayeni, Taiwo Michael", "affiliation": "Georgia State University", "orcid": "0000-0002-6823-1417"},
+    {"name": "Odukoya, Elijah Ayooluwa", "affiliation": "Federal University of Technology and Environmental Sciences, Iyin-Ekiti", "orcid": "0009-0009-3703-5040"},
+    {"name": "Zhao, Yichuan", "affiliation": "Georgia State University", "orcid": "0000-0002-5069-1968"}
+  ],
+  "keywords": ["QTEG distribution", "exponential-gamma", "lifetime data", "reliability", "maximum likelihood"],
+  "related_identifiers": [
+    {"identifier": "10.1007/s00362-026-01908-w", "relation": "isSupplementTo", "scheme": "doi"}
+  ]
+}
