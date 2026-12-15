@@ -1,6 +1,7 @@
 # QTEG Distribution — Analysis Code
 
 [![DOI](https://img.shields.io/badge/DOI-10.1007%2Fs00362--026--01908--w-blue)](https://doi.org/10.1007/s00362-026-01908-w)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25251212.svg)](https://doi.org/10.5281/zenodo.25251212)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Companion code for the published paper:
@@ -11,6 +12,11 @@ Companion code for the published paper:
 > https://doi.org/10.1007/s00362-026-01908-w
 
 The script reproduces all numerical tables and figures in the paper. For the derivations, proofs and discussion of results, please see the paper.
+
+The code is archived on Zenodo:
+
+- **Version used for the paper (v1.0.0):** https://doi.org/10.5281/zenodo.25251213
+- **All versions (always resolves to the latest):** https://doi.org/10.5281/zenodo.25251212
 
 ---
 
@@ -91,7 +97,9 @@ Full references are given in the paper.
 
 ## Citation
 
-If you use this code, please cite the paper:
+If you use this code, please cite the paper and the software.
+
+**Paper**
 
 ```
 Ayeni, T.M., Odukoya, E.A. and Zhao, Y. (2026).
@@ -111,6 +119,30 @@ https://doi.org/10.1007/s00362-026-01908-w
   volume  = {67},
   pages   = {140},
   doi     = {10.1007/s00362-026-01908-w}
+}
+```
+
+**Software**
+
+```
+Ayeni, T.M., Odukoya, E.A. and Zhao, Y. (2026).
+QTEG-distribution: Code for "Quadratic functional variable transformation
+of the exponential-gamma distribution for flexible lifetime modelling",
+version v1.0.0. Zenodo.
+https://doi.org/10.5281/zenodo.25251213
+```
+
+```bibtex
+@software{Ayeni2026QTEGcode,
+  author    = {Ayeni, Taiwo Michael and Odukoya, Elijah Ayooluwa and Zhao, Yichuan},
+  title     = {{QTEG-distribution}: Code for ``Quadratic functional variable
+               transformation of the exponential-gamma distribution for
+               flexible lifetime modelling''},
+  year      = {2026},
+  version   = {v1.0.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25251213},
+  url       = {https://doi.org/10.5281/zenodo.25251213}
 }
 ```
 
