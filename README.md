@@ -1,161 +1,137 @@
-# QTEG Distribution — Analysis Code
+# Jackknife Empirical Likelihood Inference for the QTEG Distribution
 
-[![DOI](https://img.shields.io/badge/DOI-10.1007%2Fs00362--026--01908--w-blue)](https://doi.org/10.1007/s00362-026-01908-w)
-[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25251212.svg)](https://doi.org/10.5281/zenodo.25251212)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Code and saved results for the paper
 
-Companion code for the published paper:
+> **Jackknife Empirical Likelihood Inference for the Quadratic-Transformed Exponential-Gamma Distribution: Parameters, Survival Probabilities and Model Misspecification**
+> Taiwo Michael Ayeni and Yichuan Zhao
+> Department of Mathematics and Statistics, Georgia State University
 
-> **Quadratic functional variable transformation of the exponential-gamma distribution for flexible lifetime modelling**
-> Taiwo Michael Ayeni, Elijah Ayooluwa Odukoya, Yichuan Zhao
-> *Statistical Papers* (2026) **67**:140
-> https://doi.org/10.1007/s00362-026-01908-w
+| Field | Details |
+|---|---|
+| Status | Manuscript in preparation |
+| Journal | To be added on acceptance |
+| DOI | To be added on publication |
 
-The script reproduces all numerical tables and figures in the paper. For the derivations, proofs and discussion of results, please see the paper.
+## Overview
 
-The code is archived on Zenodo:
+The paper develops jackknife empirical likelihood (JEL) procedures for marginal and joint inference on the parameters of the Quadratic-Transformed Exponential-Gamma (QTEG) distribution, and for inference on its survival probabilities. The procedures are standard JEL, balanced augmented JEL (BAJEL), variance-calibrated JEL (VCJEL), their log-scale versions, and tail-matched log–log intervals for survival probabilities. They are compared with Wald, profile likelihood, profile empirical likelihood and bootstrap intervals in eleven simulation designs, four of them misspecified, and applied to four real datasets.
 
-- **Version used for the paper (v1.0.0):** https://doi.org/10.5281/zenodo.25251213
-- **All versions (always resolves to the latest):** https://doi.org/10.5281/zenodo.25251212
+This repository contains every script used for the numerical results, together with the saved output from which the tables and figures were produced. The simulations were run on the Georgia State University ARCTIC cluster (SLURM, one core per task, single-threaded linear algebra).
 
----
+## Repository structure
 
-## The QTEG distribution
-
-If $X \sim \mathrm{Gamma}(\alpha, \beta)$, then $Y = X^2$ follows the QTEG distribution, with density
-
-```math
-f_Y(y;\alpha,\beta) = \frac{\beta^{\alpha}}{2\,\Gamma(\alpha)}\, y^{(\alpha-2)/2}\, e^{-\beta\sqrt{y}}, \qquad y > 0,\ \alpha > 0,\ \beta > 0,
+```
+code/
+  1_main_study_v9/                    main simulation (Sc. 1-9) and real-data analysis
+    QTEG_JEL_Arctic_v9.py             simulation, real-data analysis, bootstrap goodness-of-fit tests
+    qteg_jel_array_v9.sh              SLURM array, 54 blocks (9 designs x 6 sample sizes)
+    QTEG_JEL_sens_ll_v9.py            sensitivity to the augmentation constant s and the VCJEL floor
+    qteg_sens_ll_v9.sh                SLURM array for the sensitivity run
+    QTEG_JEL_plot_results_v9.py       Figures 1 and 2 of the paper
+    extract_block_cpu.py              CPU model and run time per block, for the timing table
+  2_misspecification_and_comparators/ additional designs, comparator methods and interval scores
+    QTEG_JEL_Arctic_v10.py            Sc. 6, 7, 10, 11, with coverage of the actual survival probability
+    qteg_jel_array_v10.sh             SLURM array, 24 blocks
+    polygon_check_v10.py              joint-region area with 36, 72 and 144 boundary points
+    QTEG_JEL_compare_v11.py           comparator study (profile LR, profile EL, bootstrap, ...)
+    qteg_compare_array_v11.sh         SLURM array, 44 blocks
+    QTEG_JEL_compare_analysis_v11.py  comparator tables and coverage figures (supplement)
+    QTEG_JEL_realdata_compare_v11.py  comparator and Clopper-Pearson intervals for the four datasets
+    QTEG_JEL_iscore_v11.py            interval scores and one-sided miss rates
+    qteg_iscore_array_v11.sh          SLURM array, 66 blocks
+    merge_iscore_v11.py               merges the interval-score blocks
+    QTEG_JEL_variance_ratio_v11.py    variance ratio r = sigma_mod/sigma_tau and implied NA coverage limit
+  3_tables/
+    make_tables_v11.py                coverage, length, joint-region, timing and real-data tables
+    make_iscore_tables_v11.py         interval-score and one-sided miss-rate tables
+    make_variance_ratio_table_v11.py  variance-ratio table (Section 8.3)
+saved_results/                        merged output used for the paper (see below)
 ```
 
-where $\alpha$ is the shape parameter and $\beta$ is the rate parameter.
-
----
-
-## Repository contents
-
-| File | Description |
-|---|---|
-| `QTEG_Full_Analysis_v3.py` | Complete Python script reproducing all tables and figures in the paper |
-
----
+All scripts in `2_misspecification_and_comparators/` import `QTEG_JEL_Arctic_v10.py`, so they must be run from that folder. `QTEG_JEL_Arctic_v10.py` extends the v9 code with the new designs and the actual-survival targets; with the same seeds it reproduces the v9 results for Sc. 6 and 7 exactly.
 
 ## Requirements
 
-- Python 3.12 or later
-- numpy, scipy, pandas, matplotlib
+Python 3 with numpy, scipy, pandas and matplotlib:
 
-```bash
-pip install numpy scipy pandas matplotlib
+```
+pip install -r requirements.txt
 ```
 
----
+## Reproducing the results
 
-## Usage
+Every replication uses the seed `[20261027, scenario, n, replication]`, so all scripts analyse identical datasets. Each block runs 5,000 replications for one design and one sample size. Before submitting the SLURM scripts, set `--account` and `--partition` for your cluster and, if needed, the conda environment (`QTEG_ENV`) and the `module load` line. Every Python script also runs without SLURM, for example `python QTEG_JEL_Arctic_v9.py --block 7`, and `--list` shows the design and sample size of each block.
 
-```bash
-python QTEG_Full_Analysis_v3.py
+Main study (from `code/1_main_study_v9/`, about 60 CPU hours in total):
+
+```
+sbatch qteg_jel_array_v9.sh
+sbatch qteg_sens_ll_v9.sh
+python QTEG_JEL_Arctic_v9.py --merge
+python QTEG_JEL_Arctic_v9.py --realdata
+python QTEG_JEL_sens_ll_v9.py --merge
+python extract_block_cpu.py logs results
+python QTEG_JEL_plot_results_v9.py --paper
 ```
 
-No arguments or input files are needed; the three datasets are embedded in the script. Runtime is about 15–20 minutes, most of it spent on the Monte Carlo simulation.
+Additional designs, comparators and interval scores (from `code/2_misspecification_and_comparators/`; the comparator blocks take about 2-3 hours each):
 
-### What the script does
+```
+sbatch qteg_jel_array_v10.sh
+sbatch qteg_compare_array_v11.sh
+sbatch qteg_iscore_array_v11.sh
+python QTEG_JEL_Arctic_v10.py --merge
+python QTEG_JEL_compare_analysis_v11.py
+python QTEG_JEL_realdata_compare_v11.py
+python merge_iscore_v11.py results
+python QTEG_JEL_variance_ratio_v11.py
+```
 
-1. **Theoretical properties.** Computes moments and entropy for representative parameter values and plots the density, hazard, reversed hazard and cumulative hazard functions.
-2. **Monte Carlo simulation.** Fits the MLE to simulated data under three scenarios ($\alpha, \beta$) = (1.5, 0.5), (2.0, 1.0), (3.0, 2.0), with $n = 30, 50, 100, 200$ and $N = 2000$ replications. It reports convergence rate, bias, RMSE, average standard error, average 95% Wald interval width and coverage probability for $\hat{\alpha}$ and $\hat{\beta}$.
-3. **Real-data applications.** Fits QTEG and eight competing distributions (Weibull, Gamma, Log-Normal, Exponential, EGD, Exponentiated-Gamma, Kumaraswamy-Gamma, Lindley) to each dataset and compares them using AIC, BIC, AICc, CAIC, HQIC and the Kolmogorov-Smirnov, Cramér-von Mises and Anderson-Darling statistics.
+`QTEG_JEL_variance_ratio_v11.py` takes a few seconds; it estimates r from 4,000,000 seeded draws of each misspecified design and reads the simulated NA coverage from `saved_results/QTEG_JEL_v10_results.csv`.
 
-Parameters are estimated by maximum likelihood with L-BFGS-B (`scipy.optimize.minimize`), using a fixed grid of starting values defined in `qteg_mle()`.
+Tables (from `code/3_tables/`), using the saved output or a new run:
 
-### Outputs
+```
+python make_tables_v11.py ../../saved_results tables
+python make_iscore_tables_v11.py ../../saved_results tables
+python make_variance_ratio_table_v11.py ../../saved_results tables
+```
 
-All outputs are written to the same folder as the script.
+Run with the files in `saved_results/`, these scripts reproduce the corresponding LaTeX tables of the paper and its Supplementary Material exactly. Each script's header lists its options and outputs.
 
-| Output | Contents |
+## Saved results
+
+| File | Content |
 |---|---|
-| `QTEG_results.txt` | Moments, simulation results, parameter estimates and model-comparison tables |
-| `fig1_theoretical.png` | Density, hazard, reversed hazard and cumulative hazard for the three simulation scenarios |
-| `fig2_simulation.png` | Bias, RMSE and coverage probability across scenarios and sample sizes |
-| `fig3_all_datasets.png` | Fitted density, empirical vs fitted CDF, and P-P plot for each dataset |
-| `fig4_hazard.png` | Fitted hazard functions for each dataset |
+| `QTEG_JEL_v9_results.csv` | coverage, average length and region area, Sc. 1-9, three nominal levels |
+| `QTEG_JEL_v10_results.csv` | Sc. 6, 7, 10, 11, including coverage of the actual survival probability (`_pop` columns) |
+| `QTEG_JEL_v9_timing.csv`, `QTEG_JEL_v10_timing.csv`, `QTEG_JEL_v9_block_cpu.csv` | computation times |
+| `QTEG_JEL_v9_sens_ll.csv` | sensitivity to the augmentation constant and the VCJEL floor |
+| `QTEG_JEL_v9_realdata.json` | real-data intervals, diagnostics and goodness-of-fit tests |
+| `QTEG_JEL_v11_compare_summary.csv`, `..._joint.csv`, `..._paired.csv` | comparator study, with paired Monte Carlo standard errors |
+| `QTEG_JEL_v11_realdata_compare.csv` | comparator and Clopper-Pearson intervals for the four datasets |
+| `QTEG_JEL_v11_iscore.csv`, `QTEG_JEL_v11_iscore_summary.csv` | interval scores and one-sided miss rates |
+| `QTEG_JEL_v11_variance_ratio.csv` | variance ratio r, implied limiting NA coverage and simulated NA coverage at n = 200 |
 
----
+The main-text tables of the paper show selected sample sizes, and some average over Sc. 1-3; the complete results are in the tables produced by the scripts above. Where results are averaged over Sc. 1-3, coverage is the mean of the three coverages and the relative length is the mean of the three scenario-specific ratios of average length to that of the Wald interval (NA).
 
-## Datasets
+## Data
 
-Three publicly available benchmark lifetime datasets are embedded in the script:
+The four datasets are publicly available and are included in `QTEG_JEL_Arctic_v9.py` and `QTEG_JEL_Arctic_v10.py`:
 
-| Dataset | n | Source |
-|---|---|---|
-| DS1 — Bladder cancer remission times (months) | 128 | Lee and Wang (2003) |
-| DS2 — Boeing 720 air-conditioning system failures | 213 | Proschan (1963) |
-| DS3 — Malignant melanoma survival times | 205 | Alizadeh et al. (2017) |
-
-Full references are given in the paper.
-
----
+- DS1: bladder cancer remission times, Lee and Wang (2003);
+- DS2: air-conditioning failure intervals of Boeing 720 aircraft, Proschan (1963);
+- DS3: malignant melanoma tumour thickness, Andersen et al. (1993);
+- DS4: survival times of guinea pigs infected with tubercle bacilli, Bjerkedal (1960).
 
 ## Citation
 
-If you use this code, please cite the paper and the software.
-
-**Paper**
-
-```
-Ayeni, T.M., Odukoya, E.A. and Zhao, Y. (2026).
-Quadratic functional variable transformation of the exponential-gamma
-distribution for flexible lifetime modelling.
-Statistical Papers, 67, 140.
-https://doi.org/10.1007/s00362-026-01908-w
-```
-
-```bibtex
-@article{Ayeni2026QTEG,
-  author  = {Ayeni, Taiwo Michael and Odukoya, Elijah Ayooluwa and Zhao, Yichuan},
-  title   = {Quadratic functional variable transformation of the exponential-gamma
-             distribution for flexible lifetime modelling},
-  journal = {Statistical Papers},
-  year    = {2026},
-  volume  = {67},
-  pages   = {140},
-  doi     = {10.1007/s00362-026-01908-w}
-}
-```
-
-**Software**
-
-```
-Ayeni, T.M., Odukoya, E.A. and Zhao, Y. (2026).
-QTEG-distribution: Code for "Quadratic functional variable transformation
-of the exponential-gamma distribution for flexible lifetime modelling",
-version v1.0.0. Zenodo.
-https://doi.org/10.5281/zenodo.25251213
-```
-
-```bibtex
-@software{Ayeni2026QTEGcode,
-  author    = {Ayeni, Taiwo Michael and Odukoya, Elijah Ayooluwa and Zhao, Yichuan},
-  title     = {{QTEG-distribution}: Code for ``Quadratic functional variable
-               transformation of the exponential-gamma distribution for
-               flexible lifetime modelling''},
-  year      = {2026},
-  version   = {v1.0.0},
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25251213},
-  url       = {https://doi.org/10.5281/zenodo.25251213}
-}
-```
-
----
+If you use this code, please cite the paper; the full reference will be added on publication.
 
 ## Licence
 
-MIT License. See `LICENSE` for details.
-
----
+MIT; see [LICENSE](LICENSE).
 
 ## Contact
 
-Taiwo Michael Ayeni
-Department of Mathematics and Statistics, Georgia State University
-tayeni2@gsu.edu
+Taiwo Michael Ayeni (tayeni2@gsu.edu), Department of Mathematics and Statistics, Georgia State University.
